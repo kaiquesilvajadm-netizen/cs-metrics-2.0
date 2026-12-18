@@ -28,11 +28,18 @@ function getAuthOperacionalSomenteLeitura() {
   })
 }
 
-// COLABORADORES tem 17 pessoas mas só 15 abaSheet únicas (pares como "Ana e
+// COLABORADORES tem mais pessoas que abaSheet únicas (pares como "Ana e
 // Bruna" e "Pedro " compartilham aba). Agregações de time DEVEM iterar esta
 // lista, nunca COLABORADORES diretamente — senão os pares entram em dobro.
 export function abasUnicas(): string[] {
   return Array.from(new Set(COLABORADORES.map((c) => c.abaSheet)))
+}
+
+// Abas que valem num mês: carteira com ativoDesde posterior fica de fora, para não reabrir meses já fechados sem ela.
+export function abasEsperadasNoMes(mes: number, ano: number): string[] {
+  const periodo = ano * 12 + mes
+  const esperadas = COLABORADORES.filter((c) => !c.ativoDesde || c.ativoDesde.ano * 12 + c.ativoDesde.mes <= periodo)
+  return Array.from(new Set(esperadas.map((c) => c.abaSheet)))
 }
 
 function indiceDaColuna(letra: string): number {
@@ -117,14 +124,14 @@ function extrairMetricas(rows: unknown[][], abaSheet: string, mes: number, ano: 
 }
 
 // Lê, numa única chamada batchGet, a coluna A + as colunas de mês
-// necessárias de cada uma das 15 abas únicas. Retorna abaSheet -> mes ->
+// necessárias de cada aba esperada nos meses pedidos. Retorna abaSheet -> mes ->
 // métricas. Sob demanda apenas (nunca chamado automaticamente) — quem
 // decide quando isso roda é a rota de API, acionada pelo botão "Atualizar".
 export async function lerMetricasDasAbas(
   meses: number[],
   ano: number = new Date().getFullYear()
 ): Promise<Map<string, Map<number, MetricasColaboradorMes>>> {
-  const abas = abasUnicas()
+  const abas = abasUnicas().filter((aba) => meses.some((mes) => abasEsperadasNoMes(mes, ano).includes(aba)))
   const colMax = MESES_COLUNAS[Math.max(...meses)]
 
   const auth = getAuthOperacionalSomenteLeitura()

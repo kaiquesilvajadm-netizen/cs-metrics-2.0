@@ -6,6 +6,7 @@ export interface ColaboradorConfig {
   nomeDisplay: string   // nome exibido no dropdown (Nome + Primeiro Sobrenome)
   nomeCompleto: string  // nome completo como consta em COLABORADORES_AUTORIZADOS
   abaSheet: string      // nome exato da aba na planilha operacional
+  ativoDesde?: { ano: number; mes: number } // a partir de quando a carteira conta no painel gerencial; evita reabrir meses já fechados sem ela
 }
 
 export const COLABORADORES: ColaboradorConfig[] = [
@@ -41,6 +42,8 @@ export const COLABORADORES: ColaboradorConfig[] = [
   { nomeDisplay: 'Stephanie Oliveira', nomeCompleto: 'STEPHANIE OLIVEIRA AFONSO',          abaSheet: 'Stephanie' },
   // ── Aba: Vanessa ──────────────────────────────────────────────────────────
   { nomeDisplay: 'Vanessa Nascimento', nomeCompleto: 'VANESSA DO NASCIMENTO LOURENÇO',     abaSheet: 'Vanessa' },
+  // ── Aba: Nathália ─────────────────────────────────────────────────────────
+  { nomeDisplay: 'Nathália Machado', nomeCompleto: 'NATHÁLIA MACHADO',                  abaSheet: 'Nathália', ativoDesde: { ano: 2026, mes: 12 } },
 ]
 
 export function encontrarPorNomeDisplay(nomeDisplay: string): ColaboradorConfig | undefined {

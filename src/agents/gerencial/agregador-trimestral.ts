@@ -76,7 +76,7 @@ function razaoPonderadaDoPeriodo(
   return temN && temD && d > 0 ? (n / d) * 100 : null
 }
 
-// Soma sobre as 15 abas únicas dos meses JÁ FECHADOS dentro do período
+// Soma sobre as abas únicas dos meses JÁ FECHADOS dentro do período
 // pedido (Q1=[1,2,3]…ano=[1..12]) — nunca recalcula ao vivo da planilha
 // operacional (decisão confirmada). Meses do período ainda não fechados
 // aparecem em `mesesFaltando`, não são tratados como zero silencioso.

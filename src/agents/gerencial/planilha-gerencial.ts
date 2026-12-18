@@ -3,7 +3,7 @@ import { google } from 'googleapis'
 import { MESES_COLUNAS } from '@/config/meses-colunas'
 import { normalizarLabel } from '@/agents/sheets-mapeamento'
 import { ABA_METAS, ABA_FECHAMENTOS, METAS_CONFIG, COLUNAS_TRIMESTRE, COLUNA_ANO } from '@/config/metas-gerencial'
-import { abasUnicas } from '@/agents/gerencial/leitura-abas'
+import { abasEsperadasNoMes } from '@/agents/gerencial/leitura-abas'
 import type { MetricasColaboradorMes, NivelMeta } from '@/types/gerencial'
 
 export type Trimestre = 'Q1' | 'Q2' | 'Q3' | 'Q4'
@@ -285,8 +285,8 @@ async function lerTodasAsLinhasFechamento(): Promise<unknown[][]> {
   return (res.data.values ?? []) as unknown[][]
 }
 
-// Fechado = existe registro para TODAS as 15 abas únicas naquele (ano, mês).
-// Um fechamento parcial (ex: só 10 de 15 abas) não conta como fechado —
+// Fechado = existe registro para TODAS as abas esperadas naquele (ano, mês).
+// Um fechamento parcial (ex: só parte das abas) não conta como fechado —
 // evita mostrar dado incompleto como se fosse o resultado oficial do mês.
 export async function mesEstaFechado(mes: number, ano: number): Promise<boolean> {
   const linhas = await lerTodasAsLinhasFechamento()
@@ -296,7 +296,7 @@ export async function mesEstaFechado(mes: number, ano: number): Promise<boolean>
       .filter((r): r is NonNullable<typeof r> => r !== null && r.ano === ano && r.mes === mes)
       .map((r) => r.metricas.abaSheet)
   )
-  return abasFechadas.size >= abasUnicas().length
+  return abasFechadas.size >= abasEsperadasNoMes(mes, ano).length
 }
 
 export async function lerMesesFechados(

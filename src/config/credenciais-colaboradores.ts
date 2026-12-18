@@ -21,6 +21,7 @@ const SENHA_POR_ABA: Record<string, string> = {
   'Talita':        'ADVBOX3212',
   'Stephanie':     'ADVBOX3313',
   'Vanessa':       'ADVBOX3414',
+  'Nathália':      'ADVBOX3515',
 }
 
 export function senhaValidaPara(abaSheet: string, senhaDigitada: string): boolean {

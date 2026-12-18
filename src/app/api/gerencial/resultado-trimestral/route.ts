@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { requisicaoAutenticada } from '@/agents/gerencial/sessao'
-import { abasUnicas } from '@/agents/gerencial/leitura-abas'
+import { abasEsperadasNoMes } from '@/agents/gerencial/leitura-abas'
 import { lerMesesFechados, resolverMetasDoPeriodo, type Trimestre } from '@/agents/gerencial/planilha-gerencial'
 import { agregarPeriodo } from '@/agents/gerencial/agregador-trimestral'
 
@@ -29,17 +29,16 @@ export async function GET(request: NextRequest) {
   try {
     const dadosPorAbaEMes = await lerMesesFechados(meses, ano)
 
-    // "Fechado" aqui = todas as 15 abas presentes pra aquele mês, mesma
+    // "Fechado" aqui = todas as abas esperadas pra aquele mês presentes, mesma
     // regra de mesEstaFechado — um mês com só algumas abas gravadas não
     // conta como fechado, evita tratar dado incompleto como oficial.
-    const totalAbas = abasUnicas().length
     const contagemPorMes = new Map<number, number>()
     for (const porMes of dadosPorAbaEMes.values()) {
       for (const mes of porMes.keys()) {
         contagemPorMes.set(mes, (contagemPorMes.get(mes) ?? 0) + 1)
       }
     }
-    const mesesFechados = meses.filter((mes) => (contagemPorMes.get(mes) ?? 0) >= totalAbas)
+    const mesesFechados = meses.filter((mes) => (contagemPorMes.get(mes) ?? 0) >= abasEsperadasNoMes(mes, ano).length)
 
     const metasPeriodo = await resolverMetasDoPeriodo(periodo as Trimestre | 'ano', mesesFechados.length > 0 ? mesesFechados : meses)
     const resultado = agregarPeriodo(meses, ano, mesesFechados, dadosPorAbaEMes, metasPeriodo)

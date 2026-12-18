@@ -19,6 +19,7 @@ export const COLABORADORES_AUTORIZADOS = [
   'VANESSA DO NASCIMENTO LOURENÇO',
   'TALITA RODRIGUES VILELA',
   'STEPHANIE OLIVEIRA AFONSO',
+  'NATHÁLIA MACHADO',
 ] as const
 
 // Remove prefixos como "(FÉRIAS) " do nome — usado tanto na comparação

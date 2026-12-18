@@ -1,5 +1,5 @@
 import 'server-only'
-import { abasUnicas } from '@/agents/gerencial/leitura-abas'
+import { abasEsperadasNoMes } from '@/agents/gerencial/leitura-abas'
 import { INDICADORES_TIME } from '@/config/metas-gerencial'
 import type {
   ChaveMetrica,
@@ -55,7 +55,7 @@ function razaoPonderadaDoTime(
   return d > 0 ? (n / d) * 100 : null
 }
 
-// Agrega as 15 abas únicas do mês (nunca as 17 pessoas de COLABORADORES —
+// Agrega as abas únicas esperadas no mês (nunca as pessoas de COLABORADORES —
 // os pares "Ana e Bruna" / "Pedro e Paulo" duplicariam o total do time).
 export function agregarTime(
   mes: number,
@@ -63,7 +63,7 @@ export function agregarTime(
   dadosPorAba: Map<string, MetricasColaboradorMes>,
   metas: Record<string, number | null>
 ): ResultadoTime {
-  const abas = abasUnicas()
+  const abas = abasEsperadasNoMes(mes, ano)
   let abasComDado = 0
 
   const somas: Partial<Record<ChaveMetrica, number>> = {}
